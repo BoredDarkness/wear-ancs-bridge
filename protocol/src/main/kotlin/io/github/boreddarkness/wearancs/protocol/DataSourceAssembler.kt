@@ -51,6 +51,19 @@ class DataSourceAssembler {
         pending.addLast(request)
     }
 
+    /**
+     * Removes a request that will never be answered, e.g. because the iPhone rejected
+     * the Control Point write. Returns `false` if it was not pending.
+     */
+    fun cancel(request: PendingRequest): Boolean {
+        val index = pending.indexOf(request)
+        if (index < 0) return false
+        pending.removeAt(index)
+        // Bytes already buffered belong to the head request; drop them if we just removed it.
+        if (index == 0) buffer = ByteArray(0)
+        return true
+    }
+
     fun reset() {
         pending.clear()
         buffer = ByteArray(0)

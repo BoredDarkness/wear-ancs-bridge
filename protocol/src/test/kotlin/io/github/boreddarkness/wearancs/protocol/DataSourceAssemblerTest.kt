@@ -134,6 +134,19 @@ class DataSourceAssemblerTest {
     }
 
     @Test
+    fun `cancel removes a rejected request so the next response still matches`() {
+        val assembler = DataSourceAssembler()
+        val rejected = PendingRequest.NotificationAttributes(99, ids)
+        assembler.expect(rejected)
+        assembler.expect(PendingRequest.NotificationAttributes(uid, ids))
+
+        assertTrue(assembler.cancel(rejected))
+        assertEquals(false, assembler.cancel(rejected))
+
+        assertEquals(listOf<DataSourceResponse>(expectedNotification()), assembler.onFragment(notificationResponse()))
+    }
+
+    @Test
     fun `reset discards partial data`() {
         val assembler = DataSourceAssembler()
         assembler.expect(PendingRequest.NotificationAttributes(uid, ids))
